@@ -24,7 +24,6 @@ from pybricks.parameters import (Port, Stop, Direction, Button, Color,
 from pybricks.tools import print, wait, StopWatch
 from pybricks.robotics import DriveBase
 
-# from EV3SoccerUtil import scale, getInputFilename, getMotors
 from EV3SoccerUtil import *
 
 import struct
@@ -208,6 +207,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 
     if enableMotorB or enableMotorC:
         if ( foundMotorB == False or foundMotorC == False ):
+            ev3.screen.clear()
             ev3.screen.draw_text(10,70,"ERR Motors B+C")
             ev3.screen.draw_text(10,90,"not connected")
             if ( foundMotorB == False):
@@ -220,16 +220,18 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
     # Check for Optional Motors
     if ( enableMotorA):
         if ( foundMotorA == False ):
-            ev3.sceen.draw_text("MISSING MOTOR A")
-            wait(2000)
+            ev3.screen.clear()
+            ev3.screen.draw_text(0,70,"MISSING MTR A")
+            wait(3000)
             enableMotorA = False
         else:
             motorA = Motor(Port.A)
 
     if ( enableMotorD):
         if ( foundMotorD == False ):
-            ev3.sceen.draw_text("MISSING MOTOR D")
-            wait(2000)
+            ev3.screen.clear()
+            ev3.screen.draw_text(0,90,"MISSING MTR D")
+            wait(3000)
             enableMotorD = False
         else:
             motorD = Motor(Port.D)
@@ -252,9 +254,15 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
     right_button_up_pressing = 0
     right_button_down_pressing = 0
 
+    enable_config = True
+
     # Wait for an event to be reported in the event file
     while event:
         (tv_sec, tv_usec, ev_type, code, value) = struct.unpack(FORMAT, event)
+
+        # Home button freezed configuration
+        if ev_type == EVENT_BUTTON and code == CODE_DIAMOND:
+           enable_config = False
 
         # Used to only update screen if circle/square/triangle pressed
         ctrlchange = False
@@ -270,19 +278,19 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
             left_stick_y = value
 
         # Modify turn multiplier with the Square and Circle buttons
-        if ev_type == EVENT_BUTTON and code == CODE_CIRCLE and value == VALUE_BUTTON_PRESSED:
+        if ev_type == EVENT_BUTTON and code == CODE_CIRCLE and value == VALUE_BUTTON_PRESSED and enable_config:
             # Circle Button.  Increase turning speed.  Make sure we only read the circle_button_press once per press
             # increase by .10 within limit
             turn_multiplier = min( (turn_multiplier + 10), 100 )
             ctrlchange = True
 
-        if ev_type == EVENT_BUTTON and code == CODE_SQUARE and value == VALUE_BUTTON_PRESSED:
+        if ev_type == EVENT_BUTTON and code == CODE_SQUARE and value == VALUE_BUTTON_PRESSED and enable_config:
             # Square Button.  Decrease turning speed.
             # decrease by .10 within limit
             ctrlchange = True
             turn_multiplier = max( (turn_multiplier - 10), 10 )
 
-        if ev_type == EVENT_BUTTON and code == CODE_TRIANGLE and value == VALUE_BUTTON_PRESSED:
+        if ev_type == EVENT_BUTTON and code == CODE_TRIANGLE and value == VALUE_BUTTON_PRESSED and enable_config:
             # Triangle button. Toggle Arcade / Tank mode
             ctrlchange = True
             if ctrltype == "Arc":
@@ -290,27 +298,25 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
             else:
                 ctrltype = "Arc"
 
-        if ev_type != 0:
-            outtext = str(ev_type) + ":" + str(code) + ":" + str(value)
-            print(outtext)
+        # For debugging
+        # if ev_type != 0:
+        #     outtext = str(ev_type) + ":" + str(code) + ":" + str(value)
+        #     print(outtext)
 
         #Left 1 (up)
         if ev_type == EVENT_BUTTON and code == CODE_L1:  #Up
             left_button_up_pressing = value
-            #print("L Up")
         #Left 2 (down)
         if ev_type == EVENT_BUTTON and code == CODE_L2:  #Down
             left_button_down_pressing = value
-            #print("L Down")
         #Right 1 (up)
         if ev_type == EVENT_BUTTON and code == CODE_R1:  #Up
-            #print("R Up")
             right_button_up_pressing = value
         #Right 2 (down)
         if ev_type == EVENT_BUTTON and code == CODE_R2:  #Up
-            #print("R Down")
             right_button_down_pressing = value
 
+        # Send commands to motor A if enabled
         if ( enableMotorA):    
             if ( left_button_up_pressing == 1):
                 motorA.dc(100)
@@ -318,7 +324,8 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
                 motorA.dc(-100)
             else:
                 motorA.dc(0)        
-            
+        
+        # Send commands to motor D if enabled
         if ( enableMotorD):    
             if ( right_button_up_pressing == 1):
                 motorD.dc(100)
@@ -328,7 +335,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
                 motorD.dc(0)        
 
         if ( ctrltype == "Arc"):
-            # Arcade Controls
+            # Using Arcade Controls
 
             # Scale stick positions from 0-255 into 100,-100
             # This can be used to reverse the forward direction by changing 100,-100 to -100,100
@@ -348,7 +355,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
             if enableMotorC:
                 right_motor.dc(forward + left*turn_multiplier/100)
         else:
-            # Tank controls
+            # Using Tank controls
 
             # Scale stick positions to -100,100
             right_speed = scale(right_stick_y, (0,255), (100,-100))
@@ -366,7 +373,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 
         # Update the display if the control mode changed
         if ctrlchange:
-            ev3.screen.draw_text(1,80, "Turn:" + str(turn_multiplier) + "% " + ctrltype + "    ", background_color=Color.WHITE)
+            ev3.screen.draw_text(1,100, "Turn:" + str(turn_multiplier) + "% " + ctrltype + "    ", background_color=Color.WHITE)
             print("Turn:" + str(turn_multiplier) + " Control Type:" + ctrltype )
             
         # Finally, read another event
@@ -379,7 +386,9 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 ev3 = EV3Brick()
 
 ev3.screen.draw_text(10,10,"Soccer")
-ev3.screen.draw_text(10,30,"07/11/25")
+ev3.screen.draw_text(10,30,"12/8/25")
 wait(1000)
 
-EV3Soccer(False, False, False, False)
+# Run EV3 Soccer.  Default to B and C motors enabled.  A and D motors disabled.
+# User has to press the option button during startup to enable the A and D motors.
+EV3Soccer(False, True, True, False)
