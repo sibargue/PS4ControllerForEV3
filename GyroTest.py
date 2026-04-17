@@ -28,8 +28,8 @@ import struct
 ev3 = EV3Brick()
 
 # Declare motors 
-left_motor = Motor(Port.B)
-right_motor = Motor(Port.C)
+right_motor = Motor(Port.B)
+left_motor = Motor(Port.C)
  
 # Declare Gyros
 front_gyro = GyroSensor(Port.S1)

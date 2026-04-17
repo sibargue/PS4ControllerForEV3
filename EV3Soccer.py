@@ -238,9 +238,9 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 
     # Declare required wheel motors
     if enableMotorB: 
-        left_motor = Motor(Port.B)
+        right_motor = Motor(Port.B)
     if enableMotorC:
-        right_motor = Motor(Port.C)
+        left_motor = Motor(Port.C)
 
     # Initialize variables. 
     # Assuming sticks are in the middle when starting.
@@ -339,8 +339,10 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 
             # Scale stick positions from 0-255 into 100,-100
             # This can be used to reverse the forward direction by changing 100,-100 to -100,100
-            forward = scale(right_stick_y, (0,255), (100,-100))
-            left = scale(right_stick_x, (0,255), (100,-100))
+            # We were burning out motors for the Soccer robots, so scaling down the maximums on the
+            # motors to keep from stressing them.
+            forward = scale(right_stick_y, (0,255), (70,-70))
+            left = scale(right_stick_x, (0,255), (70,-70))
 
             # If none of the stick directions is significant, don't move at all
             if (abs(forward) < STICK_THRESHOLD and abs(left) < STICK_THRESHOLD ) :
@@ -358,8 +360,10 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
             # Using Tank controls
 
             # Scale stick positions to -100,100
-            right_speed = scale(right_stick_y, (0,255), (100,-100))
-            left_speed = scale(left_stick_y, (0,255), (100,-100))
+            # We were burning out motors for the Soccer robots, so scaling down the maximums on the
+            # motors to keep from stressing them.
+            right_speed = scale(right_stick_y, (0,255), (70,-70))
+            left_speed = scale(left_stick_y, (0,255), (70,-70))
 
             # Don't move if the joystick is really close to 0,0
             if abs(right_speed) < STICK_THRESHOLD and abs(left_speed) < STICK_THRESHOLD:
@@ -386,7 +390,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 ev3 = EV3Brick()
 
 ev3.screen.draw_text(10,10,"Soccer")
-ev3.screen.draw_text(10,30,"12/8/25")
+ev3.screen.draw_text(10,30,"4/17/26")
 wait(1000)
 
 # Run EV3 Soccer.  Default to B and C motors enabled.  A and D motors disabled.

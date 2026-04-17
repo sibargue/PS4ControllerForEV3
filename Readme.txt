@@ -17,7 +17,7 @@ over a bluetooth connection.
 Requirements:
 EV3 is running 
 EV3 Robot.  For this example I assume a Riley Rover style robot with two back wheels and one front ball 
-bearing swivel wheel.  Left Motor is on Port B, and Right Motor is on port C
+bearing swivel wheel.  Left Motor is on Port C, and Right Motor is on Port B
 A PS4 controller (but a PS3 controller should work as well)
 A 16-32GB Micro SD card
 USB A to USB Mini data cable to connect EV3 to Laptop or a bluetooth connection.  The bluetooth connection
@@ -26,7 +26,7 @@ Google drive for "EV3" and you will find a file called "How to Setup an EV3 Robo
 for a description on how to set up the bluetooth connection from the EV3 to the laptop.
 Laptop with Windows 11, but a Mac will work as well
 Balena Etcher program downloaded onto Laptop
-Microsoft VS Code development environment on Laptop
+Microsoft VS Code development environment on Laptop.  Install the "LEGO MINDSTORMS EV3 MicroPython extension.
 For troubleshooting, it also helps to have the "putty" remote terminal app.  When logging in, connect to the ev3dev
 device and use "robot" as the username and "maker" as the password.
 
