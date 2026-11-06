@@ -342,7 +342,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
             # We were burning out motors for the Soccer robots, so scaling down the maximums on the
             # motors to keep from stressing them.
             forward = scale(right_stick_y, (0,255), (70,-70))
-            left = scale(right_stick_x, (0,255), (70,-70))
+            left = scale(right_stick_x, (0,255), (-70,70))
 
             # If none of the stick directions is significant, don't move at all
             if (abs(forward) < STICK_THRESHOLD and abs(left) < STICK_THRESHOLD ) :
@@ -390,7 +390,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 ev3 = EV3Brick()
 
 ev3.screen.draw_text(10,10,"Soccer")
-ev3.screen.draw_text(10,30,"4/17/26")
+ev3.screen.draw_text(10,30,"11/6/26")
 wait(1000)
 
 # Run EV3 Soccer.  Default to B and C motors enabled.  A and D motors disabled.
