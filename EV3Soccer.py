@@ -125,7 +125,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 
     # The turn multiplier can be used to slow down turning.  The values are between 10 and 100
     # 100 means no throttling.  10 means only 10% turning speed.
-    turn_multiplier = 100
+    turn_multiplier = 70
 
     # Display Controls and Status
     ev3.screen.clear()
@@ -342,7 +342,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
             # We were burning out motors for the Soccer robots, so scaling down the maximums on the
             # motors to keep from stressing them.
             forward = scale(right_stick_y, (0,255), (70,-70))
-            left = scale(right_stick_x, (0,255), (-70,70))
+            left = scale(right_stick_x, (0,255), (70,-70))
 
             # If none of the stick directions is significant, don't move at all
             if (abs(forward) < STICK_THRESHOLD and abs(left) < STICK_THRESHOLD ) :
@@ -390,7 +390,7 @@ def EV3Soccer( enableMotorA, enableMotorB, enableMotorC, enableMotorD):
 ev3 = EV3Brick()
 
 ev3.screen.draw_text(10,10,"Soccer")
-ev3.screen.draw_text(10,30,"11/6/26")
+ev3.screen.draw_text(10,30,"12/1/26")
 wait(1000)
 
 # Run EV3 Soccer.  Default to B and C motors enabled.  A and D motors disabled.
